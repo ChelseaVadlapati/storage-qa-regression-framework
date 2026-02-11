@@ -1,0 +1,34 @@
+device: "/tmp/storageqa_testfile"
+size: "1G"
+runtime_sec: 15
+
+thresholds:
+  iops_regression_pct: -12
+  lat_regression_pct: 12
+
+jobs:
+  - name: "seq_read"
+    rw: "read"
+    bs: "1M"
+    iodepth: 16
+
+  - name: "seq_write"
+    rw: "write"
+    bs: "1M"
+    iodepth: 16
+
+  - name: "rand_read"
+    rw: "randread"
+    bs: "4k"
+    iodepth: 32
+
+  - name: "rand_write"
+    rw: "randwrite"
+    bs: "4k"
+    iodepth: 32
+
+  - name: "mix_70r_30w"
+    rw: "randrw"
+    rwmixread: 70
+    bs: "4k"
+    iodepth: 32
