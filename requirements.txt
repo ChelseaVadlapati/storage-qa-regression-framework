@@ -1,0 +1,9 @@
+typer
+rich
+pydantic
+pandas
+matplotlib
+jinja2
+psutil
+pytest
+pyyaml
