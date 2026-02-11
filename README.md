@@ -144,6 +144,19 @@ This mirrors real **storage validation pipelines** used in production systems.
 
 ---
 
+## Screenshots
+
+### Sample Regression Report (HTML)
+![Regression Report](docs/report.png)
+
+### Per-run Triage Bundle (Diagnostics)
+![Triage Bundle](docs/triage.png)
+
+### CI (GitHub Actions)
+![CI](docs/ci.png)
+
+---
+
 ## Testing
 
 ```bash
