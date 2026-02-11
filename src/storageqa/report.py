@@ -1,5 +1,6 @@
-from jinja2 import Template
 from pathlib import Path
+from jinja2 import Template
+from .charts import plot_diffs
 
 TEMPLATE = Template("""
 <!doctype html>
@@ -68,12 +69,7 @@ TEMPLATE = Template("""
     <h1>Storage QA Comparison Report</h1>
 
     {% set total = diffs|length %}
-    {% set reg_count = 0 %}
-    {% for d in diffs %}
-      {% if d.flags.read_iops_regression or d.flags.write_iops_regression or d.flags.read_lat_regression or d.flags.write_lat_regression %}
-        {% set reg_count = reg_count + 1 %}
-      {% endif %}
-    {% endfor %}
+    {% set reg_count = diffs | selectattr("any_regression") | list | length %}
 
     <div class="summary">
       <strong>{{ total }}</strong> workloads tested ·
@@ -102,18 +98,14 @@ TEMPLATE = Template("""
       </tr>
 
       {% for d in diffs %}
-      {% set any_reg = d.flags.read_iops_regression
-                       or d.flags.write_iops_regression
-                       or d.flags.read_lat_regression
-                       or d.flags.write_lat_regression %}
-      <tr class="{{ 'row-regression' if any_reg else '' }}">
+      <tr class="{{ 'row-regression' if d.any_regression else '' }}">
         <td><strong>{{ d.name }}</strong></td>
         <td>{{ d.read.iops.pct if d.read.iops.pct is not none else "-" }}</td>
         <td>{{ d.write.iops.pct if d.write.iops.pct is not none else "-" }}</td>
         <td>{{ d.read.lat_ns_mean.pct if d.read.lat_ns_mean.pct is not none else "-" }}</td>
         <td>{{ d.write.lat_ns_mean.pct if d.write.lat_ns_mean.pct is not none else "-" }}</td>
         <td>
-          {% if any_reg %}
+          {% if d.any_regression %}
             <span class="badge badge-reg">REGRESSION</span>
           {% else %}
             <span class="badge badge-ok">OK</span>
@@ -124,7 +116,7 @@ TEMPLATE = Template("""
     </table>
 
     <p class="muted">
-      "-" means not applicable for that workload (e.g., write metrics on read-only tests).
+      "-" means not applicable for that workload.
     </p>
   </div>
 </body>
@@ -132,4 +124,8 @@ TEMPLATE = Template("""
 """)
 
 def render_report(diffs, out_path: Path):
+    """
+    Generates plots + HTML report.
+    """
+    plot_diffs(diffs, out_path.parent)
     out_path.write_text(TEMPLATE.render(diffs=diffs), encoding="utf-8")
